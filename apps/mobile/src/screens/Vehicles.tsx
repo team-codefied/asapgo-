@@ -63,9 +63,9 @@ export default function Vehicles() {
           <For each={items}>
             {(v) => (
               <div role="button" tabindex="0" class={`card flex items-center gap-25 pl-30 pr-35 ${selected() === v.id ? 'card-hot h-179' : 'h-164'}`} onClick={() => setDraft({ vehicleId: v.id })}>
-                <img src={`/img/car-${v.color}.png`} alt="" class="w-232 flex-none mix-blend-lighten [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent),linear-gradient(0deg,transparent,#000_10%,#000_90%,transparent)] [mask-composite:intersect]" />
+                <img src={`/img/car-${v.color}.png`} alt="" class="w-240 flex-none object-contain mix-blend-lighten [mask-image:linear-gradient(90deg,transparent,#000_9%,#000_91%,transparent),linear-gradient(0deg,transparent,#000_9%,#000_91%,transparent)] [mask-composite:intersect]" />
                 <span class="min-w-0 flex-1">
-                  <b class="block truncate text-[34px] leading-[42px]">{v.make} {v.model}</b>
+                  <b class="block text-[34px] leading-[40px]">{v.make} {v.model}</b>
                   <span class="block text-[30px] text-muted">{v.registration}</span>
                   <Show when={v.isPrimary}><span class="mt-4 inline-block rounded-full bg-primary px-27 text-[20px] leading-[38px] text-white">Primary</span></Show>
                 </span>

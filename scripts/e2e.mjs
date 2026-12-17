@@ -91,6 +91,9 @@ const imagesLoaded = async (page) => {
   await page.goto('https://app.test/#/auth');
   await page.reload();
   await button('Demo driver').click();
+  assert.equal(await page.inputValue('input[type=email]'), 'david@asapgo.test');
+  assert.equal(page.url().includes('driver'), false);
+  await button('Sign in').click();
   await page.waitForURL(/#\/driver/);
   await go('/driver/job/bk-live');
   await page.locator('button.mt-30').click();

@@ -42,8 +42,9 @@ export default function Auth() {
 
   const useDemo = (email: string) => {
     setRegister(false);
+    // Only fills the fields in: the person still taps Sign in themselves.
+    setError('');
     setForm((f) => ({ ...f, email, password: DEMO_PASSWORD }));
-    void submit();
   };
 
   const fields = () => ([

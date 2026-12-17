@@ -32,6 +32,7 @@ await context.route(APP + '/**', (route) => {
 });
 await page.goto(APP + '/#/auth');
 await page.getByRole('button', { name: 'Demo customer' }).click();
+await page.getByRole('button', { name: 'Sign in', exact: true }).click();
 await page.waitForURL(/#\/home/);
 
 async function shot(name, ref, route, prep) {
