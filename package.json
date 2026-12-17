@@ -1,0 +1,14 @@
+{
+  "name": "asap-go",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:mobile": "pnpm --filter @asapgo/mobile dev",
+    "dev:admin": "pnpm --filter @asapgo/admin dev",
+    "typecheck": "pnpm -r typecheck",
+    "e2e": "node scripts/e2e.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

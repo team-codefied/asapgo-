@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+
+/* All px values here and in utility classes are reference-mockup pixels (780px wide). */
+@theme {
+  --spacing: 0.01rem; /* 1 utility unit = 1 design px */
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --color-primary: #f60613;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-success: #16c653;
+  --color-warning: #f9bd0b;
+  --color-info: #168bee;
+}
+
+:root { --bg: #070708; --surface: #121315; --surface-2: #1b1c1f; --line: #2c2e32; --edge: rgb(255 255 255 / .2); --fg: #fff; --muted: #c4c6cb; --sat: max(env(safe-area-inset-top), 24PX); --sab: env(safe-area-inset-bottom); }
+:root[data-theme="light"] { --bg: #f3f4f6; --surface: #fff; --surface-2: #eceef1; --line: #d8dbe0; --edge: #d8dbe0; --fg: #101114; --muted: #555a63; }
+:root[data-qa] { --sat: 100px; --sab: 30px; }
+
+/* Real-width caps are written in inches (8.33333in = 800px). The build would rewrite a px value,
+   even spelled PX, into design-pixel rem and shrink the whole app. */
+html { font-size: calc(min(100vw, 8.33333in) / 7.8); background: #000; -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-size: 24px; line-height: 1.3; font-family: var(--font-sans); background: var(--bg); color: var(--fg); -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+.app { max-width: 8.33333in; margin: 0 auto; min-height: 100dvh; position: relative; overflow-x: clip; background: var(--bg); }
+@layer base {
+button { cursor: pointer; font: inherit; color: inherit; }
+button:disabled { opacity: .55; cursor: default; }
+button:active:not(:disabled), a:active { filter: brightness(1.2); }
+img { display: block; }
+input, textarea, select { font: inherit; color: var(--fg); background: transparent; outline: none; border: 0; min-width: 0; }
+select option { background: var(--surface); }
+::-webkit-scrollbar { display: none; }
+
+}
+
+@layer components {
+.screen { position: relative; isolation: isolate; min-height: 100dvh; padding: var(--sat) 24px calc(var(--sab) + 30px); }
+.screen.has-tabs { padding-bottom: calc(var(--sab) + 180px); }
+
+.card { background: linear-gradient(150deg, var(--surface-2), var(--surface) 60%); border: 1.5px solid var(--edge); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .07), inset 0 -1.5px 0 rgb(255 255 255 / .06); border-radius: 26px; }
+.card-hot { border: 2.5px solid #e70a17; box-shadow: 0 0 18px rgb(246 6 19 / .35); background: linear-gradient(120deg, color-mix(in srgb, #f60613 14%, var(--surface)), var(--surface) 70%); }
+.btn-red { background: linear-gradient(180deg, #ff1420, #e8000d); color: #fff; box-shadow: 0 6px 30px rgb(246 6 19 / .45), inset 0 1.5px 0 rgb(255 255 255 / .28); border: 0; }
+.btn-dark { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1.5px solid var(--edge); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .09); }
+.btn-outline-red { background: linear-gradient(180deg, rgb(246 6 19 / .2), rgb(246 6 19 / .06)); border: 1.5px solid #e70a17; box-shadow: 0 0 14px rgb(246 6 19 / .3); }
+.round-btn { display: grid; place-items: center; border-radius: 999px; background: linear-gradient(180deg, color-mix(in srgb, var(--fg) 12%, var(--surface)), var(--surface)); border: 1.5px solid var(--edge); flex: none; }
+
+/* Red light streaks behind screen headers, cut from the designs */
+.streaks { position: absolute; top: 0; left: 0; right: 0; z-index: -1; pointer-events: none; }
+header .streaks { top: calc(-1 * var(--sat)); left: -20px; right: -20px; }
+.streaks img { position: absolute; mix-blend-mode: screen; -webkit-mask-image: radial-gradient(closest-side, #000 62%, transparent); mask-image: radial-gradient(closest-side, #000 62%, transparent); }
+.streaks img:nth-child(1) { left: 0; top: calc(var(--sat) + 55px); width: 135px; height: 190px; }
+.streaks img:nth-child(2) { right: 0; top: calc(var(--sat) - 35px); width: 170px; height: 250px; }
+:root[data-theme="light"] .streaks { display: none; }
+
+.tabbar { position: fixed; z-index: 30; left: 50%; translate: -50% 0; width: min(100%, 8.33333in); bottom: 0; padding: 0 3px calc(var(--sab) + 6px); background: var(--bg); }
+.tabbar > div { display: grid; grid-template-columns: repeat(5, 1fr); height: 132px; padding: 10px 14px; border-radius: 48px; background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1.5px solid var(--edge); }
+.tabbar a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; font-size: 22px; color: var(--fg); text-decoration: none; position: relative; }
+.tabbar a.on { color: #f60613; }
+.tabbar.pill a.on { color: #fff; border-radius: 28px; background: radial-gradient(circle at 50% 30%, rgb(246 6 19 / .55), rgb(120 0 8 / .35)); box-shadow: 0 0 22px rgb(246 6 19 / .5), inset 0 0 0 1.5px rgb(255 60 70 / .5); }
+
+.sheet-bg { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / .72); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: min(100%, 8.33333in); max-height: 88dvh; overflow: auto; border-radius: 44px 44px 0 0; background: var(--surface); border-top: 1.5px solid var(--line); padding: 36px 32px calc(var(--sab) + 40px); animation: up .2s ease-out; }
+@keyframes up { from { translate: 0 60px; opacity: 0; } }
+.toast { position: fixed; z-index: 90; left: 32px; right: 32px; top: calc(var(--sat) + 10px); max-width: 4.79167in; margin: 0 auto; padding: 22px 28px; border-radius: 22px; background: var(--surface-2); border: 1.5px solid var(--line); box-shadow: 0 10px 40px rgb(0 0 0 / .6); font-size: 25px; }
+.spinner { width: 66px; height: 66px; border-radius: 99px; border: 6px solid rgb(255 255 255 / .14); border-top-color: #f60613; border-left-color: #f60613; animation: spin .9s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+
+.field { display: block; margin-top: 20px; }
+.field > span { display: block; font-size: 22px; color: var(--muted); margin: 0 0 8px 6px; }
+.field > input, .field > select, .field > textarea { box-sizing: border-box; width: 100%; height: 84px; padding: 0 26px; font-size: 27px; border-radius: 22px; background: var(--surface-2); border: 1.5px solid var(--line); }
+.field > textarea { height: 170px; padding-top: 22px; resize: none; }
+.field > input:focus, .field > select:focus, .field > textarea:focus { border-color: #f60613; }
+
+}
+
+.leaflet-container { font-family: var(--font-sans); background: #16181b; }
+.leaflet-container, .leaflet-container .leaflet-control-attribution { font-size: 17px; line-height: 1.3; }
+.map-dark { background: #16181b; }
+.map-dark .leaflet-tile { filter: grayscale(1) invert(1) brightness(.72) contrast(.95); }
+.map-dark .leaflet-control-attribution { background: rgb(0 0 0 / .55); color: #aaa; }
+.map-dark .leaflet-control-attribution a { color: #ccc; }
+.pin { filter: drop-shadow(0 0 10px rgb(246 6 19 / .8)); }

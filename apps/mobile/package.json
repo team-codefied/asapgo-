@@ -1,0 +1,48 @@
+{
+  "name": "@asapgo/mobile",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "typecheck": "tsc --noEmit -p .",
+    "sync": "astro build && cap sync"
+  },
+  "dependencies": {
+    "@asapgo/shared": "workspace:*",
+    "@astrojs/solid-js": "^5.1.3",
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/camera": "^9.0.1",
+    "@capacitor/clipboard": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/geolocation": "^9.0.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@capacitor/network": "^9.0.2",
+    "@capacitor/preferences": "^9.0.2",
+    "@capacitor/share": "^9.0.2",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@solidjs/router": "^0.15.4",
+    "astro": "^5.18.2",
+    "leaflet": "^1.9.4",
+    "lucide-solid": "^1.92.0",
+    "solid-js": "^1.9.21",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.2.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/leaflet": "^1.9.23",
+    "playwright": "^1.66.0",
+    "postcss-pxtorem": "^6.1.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.6"
+  }
+}

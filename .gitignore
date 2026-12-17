@@ -1,0 +1,29 @@
+# Dependencies and build output
+node_modules
+dist
+.astro
+.gradle
+build
+apps/mobile/android/app/build
+apps/mobile/android/capacitor-cordova-android-plugins
+apps/mobile/ios/App/Pods
+
+# Local machine and secrets
+.env
+.env.*
+local.properties
+*.keystore
+*.jks
+.claude/settings.local.json
+
+# Large or generated files kept out of the repository
+archive/
+release/
+.data
+uploads
+docs/visual-qa
+docs/device-qa
+
+# Design references (add them back if the team wants them in the repository)
+ASAP GO Mobile Apps Screens/
+ASAP GO Dashboard Screen/

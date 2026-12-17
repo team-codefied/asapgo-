@@ -1,0 +1,8 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "admin", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev:admin"], "port": 4330 },
+    { "name": "admin-built", "runtimeExecutable": "pnpm", "runtimeArgs": ["--filter", "@asapgo/admin", "exec", "astro", "preview", "--port", "4330"], "port": 4330 },
+    { "name": "mobile", "runtimeExecutable": "pnpm", "runtimeArgs": ["dev:mobile"], "port": 4321 }
+  ]
+}

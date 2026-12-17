@@ -1,0 +1,39 @@
+@import "tailwindcss";
+@import "@fontsource-variable/figtree";
+
+/* Authored for the 1500px-wide design; App.tsx zooms it to the window. */
+@theme {
+  --spacing: 1px;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --color-primary: #f60613;
+}
+body { margin: 0; background: #08090b; color: #fff; font-family: var(--font-sans); font-size: 13px; line-height: 1.35; }
+@layer base {
+  button { cursor: pointer; font: inherit; color: inherit; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:not(:disabled):hover { filter: brightness(1.15); }
+  input, select, textarea { font: inherit; color: #fff; outline: none; }
+  select option { background: #15171b; }
+  img { display: block; }
+}
+@layer components {
+  .card { background: linear-gradient(160deg, #15171c, #0f1114); border: 1px solid rgb(255 255 255 / .09); border-radius: 12px; }
+  .red { background: linear-gradient(180deg, #ff1420, #d9000c); border: 0; border-radius: 8px; color: #fff; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 18px; height: 36px; }
+  .ghost { background: #15171b; border: 1px solid rgb(255 255 255 / .12); border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px; height: 36px; white-space: nowrap; }
+  .icon { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; background: #15171b; border: 1px solid rgb(255 255 255 / .1); flex: none; }
+  .input { background: #111317; border: 1px solid rgb(255 255 255 / .11); border-radius: 8px; height: 36px; padding: 0 12px; box-sizing: border-box; min-width: 0; }
+  textarea.input { height: 76px; padding-top: 10px; resize: none; }
+  .table { width: 100%; border-collapse: collapse; }
+  .table th { text-align: left; font-weight: 600; font-size: 12.5px; padding: 11px 9px; background: rgb(255 255 255 / .035); }
+  .table td { padding: 0 9px; height: 46px; border-top: 1px solid rgb(255 255 255 / .06); white-space: nowrap; }
+  .table tbody tr.pick { cursor: pointer; }
+  .table tbody tr.pick:hover, .table tbody tr.on { background: rgb(246 6 19 / .09); }
+  .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 78px; height: 26px; padding: 0 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .g { background: #0c6b1c; } .b { background: #0b579c; } .y { background: #6d5206; } .r { background: #7a0f1e; } .s { background: #263746; }
+  h2 { margin: 0; font-size: 17px; font-weight: 700; }
+}
+.leaflet-container { font-family: var(--font-sans); background: #16181b; }
+.map-dark .leaflet-tile { filter: grayscale(1) invert(1) brightness(.72) contrast(.95); }
+
+.compact .table td { height: 30px; }
+.compact .table th { padding-top: 7px; padding-bottom: 7px; }
