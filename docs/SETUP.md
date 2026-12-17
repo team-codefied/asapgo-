@@ -77,4 +77,4 @@ To click through both apps, build them (`pnpm --filter @asapgo/mobile build` and
 node scripts/e2e.mjs
 ```
 
-For screenshots beside the designs, build the phone app, then run `node scripts/visual-qa.mjs`.
+For screenshots beside the designs, build the phone app and run `node scripts/visual-qa.mjs`, or build the dashboard and run `node scripts/admin-qa.mjs`. Both write to `docs/visual-qa`.

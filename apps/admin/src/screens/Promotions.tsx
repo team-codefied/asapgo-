@@ -1,87 +1,101 @@
-import { For, Show } from 'solid-js';
-import { BarChart3, Gift, Pencil, Plus, Tag, Trash2, Users } from 'lucide-solid';
-import type { DPromo } from '@asapgo/shared/demo';
-import { DAY, customer, data, day, money, preview, sum } from '../lib/store';
-import { AreaChart, Badge, Face, Panel, Stat, Toggle } from '../lib/ui';
+import { For } from 'solid-js';
+import { ArrowRight, ChartColumn, ChevronDown, Coins, Gift, Infinity as InfinityIcon, Plus, RefreshCw, SquarePen, Tag, Ticket, Trash2, TrendingUp, Users } from 'lucide-solid';
+import { preview } from '../lib/store';
+import { promoLine, promos, referrals } from '../lib/figma';
+import { Kpi, Photo, Toggle, curve } from '../lib/ui';
 
-const state = (p: DPromo) => (!p.active ? 'Inactive' : p.validTo < new Date().toISOString() ? 'Offline' : 'Active');
+/** Promotion Performance line, in the design's chart box (44..589 wide, 100 at y=12, 0 at y=115). */
+const POINTS = promoLine.map((v, i) => [44 + (i * 545) / (promoLine.length - 1), 115 - (v / 100) * 103] as const);
+const LINE = curve(POINTS);
+
+const IconBtn = (p: { label: string; danger?: boolean; onClick: () => void; children: any }) => (
+  <button class={`grid size-28 place-items-center rounded-[6px] border border-solid ${p.danger ? 'border-primary/40 bg-primary/10 text-primary' : 'border-white/15 bg-[#15171b]'}`} aria-label={p.label} onClick={p.onClick}>{p.children}</button>
+);
 
 export default function Promotions() {
-  const used = () => data.bookings.filter((b) => b.status === 'Completed' && b.at > Date.now() - 30 * DAY);
-  // The sample data does not link bookings to codes, so usage is every fifth completed booking.
-  const redeemed = () => used().filter((b) => Number(b.id.slice(4)) % 5 === 0);
-  const points = () => Array.from({ length: 10 }, (_, i) => {
-    const from = 30 - i * 3, list = redeemed().filter((b) => b.at > Date.now() - from * DAY && b.at <= Date.now() - (from - 3) * DAY);
-    return { label: new Date(Date.now() - from * DAY).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), value: list.length };
-  });
-  const rewards = () => sum(data.referrals, (r) => r.pence);
-
   return (
     <>
-      <div class="flex gap-18">
-        <Stat icon={Tag} tint="green" value={data.promos.filter((p) => state(p) === 'Active').length} label="Active Promotions" />
-        <Stat icon={Users} tint="blue" value={data.referrals.length} label="Total Referrals" />
-        <Stat icon={Gift} tint="yellow" value={money(rewards())} label="Referral Rewards" />
-        <Stat icon={BarChart3} tint="red" value={redeemed().length} label="Bookings from Offers" />
+      <div class="flex items-center gap-18">
+        <Kpi icon={Tag} tint="green" value="6" label="Active Promotions" width={312} class="!h-88" />
+        <Kpi icon={Users} tint="blue" value="428" label="Total Referrals" width={297} class="!h-88" />
+        <Kpi icon={Gift} tint="yellow" value="£2,140.00" label="Referral Rewards" width={296} class="!h-88" />
+        <Kpi icon={ChartColumn} tint="red" value="+18%" label="Bookings from Offers" width={287} class="!h-88" />
       </div>
-      <div class="mt-18 grid grid-cols-[1.25fr_1fr] items-start gap-18">
-        <Panel title="Promotional Campaigns" right={<button class="red" onClick={preview}><Plus size={16} />Create Promotion</button>}>
-          <table class="table">
-            <thead><tr><th>Promotion Name</th><th>Discount</th><th>Validity</th><th>Status</th><th>Actions</th></tr></thead>
+
+      <div class="mt-18 flex items-start gap-18">
+        <section class="card w-675 flex-none p-0">
+          <div class="flex h-62 items-center justify-between px-18"><h2 class="text-[22px]">Promotional Campaigns</h2><button class="red !h-38 !w-194 !rounded-[7px] !px-0 text-[16px]" onClick={preview}><Plus size={19} />Create Promotion</button></div>
+          <table class="table table-fixed [&_td]:!h-[58px] [&_th]:!text-[13.5px]">
+            <colgroup><col width="246" /><col width="106" /><col width="134" /><col width="84" /><col width="105" /></colgroup>
+            <thead><tr class="[&_th]:!bg-white/[.035]"><th class="!pl-70">Promotion Name</th><th class="text-center">Discount</th><th>Validity</th><th class="text-center">Status</th><th class="text-center">Actions</th></tr></thead>
             <tbody>
-              <For each={data.promos} fallback={<tr><td colspan="5" class="text-center text-white/60">No promotions.</td></tr>}>{(p) => (
+              <For each={promos}>{(p, i) => (
                 <tr>
-                  <td class="!py-7"><span class="flex items-center gap-12"><img src={p.imageUrl} alt="" class="h-40 w-58 rounded-[6px] object-cover" /><span><b class="block">{p.title}</b><span class="text-[11.5px] text-white/70">Code {p.code}</span></span></span></td>
-                  <td><span class="badge r">{p.type === 'PERCENT' ? `${p.value}% OFF` : `${money(p.value)} OFF`}</span></td>
-                  <td class="text-[12px]">{day(Date.parse(p.validFrom))} – {day(Date.parse(p.validTo))}</td>
-                  <td><Toggle label={`${p.code} active`} on={p.active} onChange={preview} /></td>
-                  <td>
-                    <span class="flex gap-8">
-                      <button class="icon" aria-label={`Edit ${p.code}`} onClick={preview}><Pencil size={14} /></button>
-                      <button class="icon !text-primary" aria-label={`Delete ${p.code}`} onClick={preview}><Trash2 size={14} /></button>
-                    </span>
-                  </td>
+                  <td class="!pl-14"><span class="flex items-center gap-12"><img src={`/img/f-promo-${i()}.webp`} alt="" width="62" height="50" class="h-50 w-62 flex-none rounded-[6px]" /><span class="leading-[19px]"><b class="block text-[15px]">{p.name}</b><span class="whitespace-nowrap text-[11px]">{p.text}</span></span></span></td>
+                  <td class="!text-center"><span class="badge r !h-26 !bg-[#8b1424] !px-10 !text-[12.5px]">{p.off}</span></td>
+                  <td class="!text-[13.5px]">{p.valid}</td>
+                  <td class="!text-center"><span class="badge !h-26 !bg-[#17a02d] !px-12">Active</span></td>
+                  <td><span class="flex justify-center gap-8"><IconBtn label={`Edit ${p.name}`} onClick={preview}><SquarePen size={15} /></IconBtn><IconBtn danger label={`Delete ${p.name}`} onClick={preview}><Trash2 size={15} /></IconBtn></span></td>
                 </tr>
               )}</For>
             </tbody>
           </table>
-        </Panel>
-        <Panel title="Referral Program">
-          <div class="relative h-180 overflow-hidden rounded-[10px] bg-[linear-gradient(100deg,#14090b,#4a0209_70%,#20060a)] p-26">
-            <img src="/img/gift.png" alt="" class="absolute bottom-0 right-0 h-full mix-blend-lighten" />
-            <b class="block text-[20px]">Refer a Friend & Get</b>
-            <b class="block text-[36px] text-primary">{money(data.referral.rewardPence)} Credit</b>
-            <span class="block w-200">Your friend gets {data.referral.friendPercent}% OFF on their first booking.</span>
+        </section>
+
+        <section class="card w-554 flex-none p-0 pb-14">
+          <div class="flex h-62 items-center px-18"><h2 class="text-[22px]">Referral Program</h2></div>
+          <div class="relative mx-17 h-184 overflow-hidden rounded-[12px] bg-[radial-gradient(120%_140%_at_85%_50%,#8a0a14,#2a0509_55%,#14050a)]">
+            <img src="/img/f-gift.webp" alt="" width="243" height="184" class="absolute bottom-0 right-0 h-184 w-243 [mask-image:linear-gradient(90deg,transparent,#000_22%)]" />
+            <div class="absolute left-28 top-26 leading-[30px]">
+              <b class="block text-[25px]">Refer a Friend & Get</b>
+              <b class="block text-[47px] leading-[48px] text-primary">£10 Credit</b>
+              <span class="mt-10 block text-[16px] leading-[22px]">Your friend gets £10 OFF<br />on their first booking.</span>
+            </div>
           </div>
-          <form class="mt-12" onSubmit={(e) => { e.preventDefault(); preview(); }}>
-            <div class="flex items-center justify-between border-b border-white/8 py-10"><span>Referral Program</span><span class="flex items-center gap-10">{data.referral.enabled ? 'Enabled' : 'Disabled'}<Toggle label="Referral programme enabled" on={data.referral.enabled} onChange={preview} /></span></div>
-            <label class="flex items-center justify-between border-b border-white/8 py-6"><span>Referral Reward (£)</span><input class="input !h-30 w-110 text-right" readOnly type="number" step="0.01" value={(data.referral.rewardPence / 100).toFixed(2)} /></label>
-            <label class="flex items-center justify-between border-b border-white/8 py-6"><span>Friend Discount (%)</span><input class="input !h-30 w-110 text-right" readOnly type="number" value={data.referral.friendPercent} /></label>
-            <button class="ghost mt-12 w-full">Save referral settings</button>
-          </form>
-        </Panel>
+          <div class="mx-17 mt-12 rounded-[10px] bg-white/[.03] px-14">
+            <div class="flex h-36 items-center gap-12 text-[15px]"><RefreshCw size={19} /><span class="flex-1">Referral Program</span><span class="text-[14px]">Enabled</span><Toggle label="Referral program" on onChange={preview} /></div>
+            <div class="flex h-36 items-center gap-12 text-[15px]"><Gift size={19} /><span class="flex-1">Referral Reward (For You)</span><input aria-label="Referral reward" class="input !h-28 w-136 text-center text-[15px]" readOnly value="£10.00" /></div>
+            <div class="flex h-36 items-center gap-12 text-[15px]"><Users size={19} /><span class="flex-1">Friend Discount (New User)</span><input aria-label="Friend discount" class="input !h-28 w-136 text-center text-[15px]" readOnly value="£10.00" /></div>
+            <div class="flex h-36 items-center gap-12 text-[15px]"><InfinityIcon size={19} /><span class="flex-1">Referral Validity</span><span class="input flex !h-28 w-136 items-center justify-between text-[15px]">No Expiry<ChevronDown size={15} /></span></div>
+          </div>
+        </section>
       </div>
-      <div class="mt-18 grid grid-cols-2 items-start gap-18">
-        <Panel title="Promotion Performance" right={<span class="text-white/70">Last 30 Days</span>}>
-          <div class="mb-10 flex gap-10">
-            <Stat icon={Tag} tint="red" value={redeemed().length} label="Promo Usages" />
-            <Stat icon={BarChart3} tint="green" value={money(sum(redeemed(), (b) => b.amount))} label="Revenue Generated" />
+
+      <div class="mt-18 flex items-start gap-17">
+        <section class="card w-632 flex-none p-16">
+          <div class="flex h-30 items-center justify-between"><h2 class="text-[22px]">Promotion Performance</h2><span class="input flex !h-34 w-130 items-center justify-between text-[14.5px]">Last 30 Days<ChevronDown size={16} /></span></div>
+          <div class="mt-16 grid grid-cols-[193px_194px_187px] gap-10">
+            <span class="flex h-72 items-center gap-12 rounded-[10px] bg-white/[.04] px-8"><span class="grid size-50 flex-none place-items-center rounded-[8px] bg-[#3a0c10] text-[#ff3b47]"><Ticket size={28} /></span><span class="whitespace-nowrap leading-[22px]"><b class="block text-[22px]">364</b><span class="text-[13px]">Promo Usages</span></span></span>
+            <span class="flex h-72 items-center gap-12 rounded-[10px] bg-white/[.04] px-8"><span class="grid size-50 flex-none place-items-center rounded-[8px] bg-[#0c2d12] text-[#27d443]"><Coins size={28} /></span><span class="whitespace-nowrap leading-[22px]"><b class="block text-[22px]">£1,820.00</b><span class="text-[13px]">Revenue Generated</span></span></span>
+            <span class="flex h-72 items-center gap-12 rounded-[10px] bg-white/[.04] px-8"><span class="grid size-50 flex-none place-items-center rounded-[8px] bg-[#08263f] text-[#1d9bf0]"><TrendingUp size={28} /></span><span class="whitespace-nowrap leading-[22px]"><b class="block text-[22px]">+18%</b><span class="text-[13px]">Booking Increase</span></span></span>
           </div>
-          <AreaChart values={points().map((p) => p.value)} labels={points().map((p) => p.label)} />
-        </Panel>
-        <Panel title="Recent Referrals">
-          <table class="table">
-            <thead><tr><th>Referrer</th><th>Referred User</th><th>Reward</th><th>Status</th><th>Date</th></tr></thead>
+          <svg viewBox="0 0 616 140" class="mt-14 w-full" role="img" aria-label="Promotion performance over the last 30 days">
+            <defs><linearGradient id="promoFade" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e30d19" stop-opacity=".6" /><stop offset="1" stop-color="#e30d19" stop-opacity=".04" /></linearGradient></defs>
+            <For each={[100, 80, 60, 40, 20, 0]}>{(v) => <text x="30" y={119 - (v / 100) * 103} fill="#fff" font-size="12.5" text-anchor="end">{v}</text>}</For>
+            <path d={`${LINE} L589,115 L44,115Z`} fill="url(#promoFade)" />
+            <path d={LINE} fill="none" stroke="#f5222d" stroke-width="2.6" />
+            <For each={POINTS}>{([x, y], i) => (i() % 2 === 1 ? <circle cx={x} cy={y} r="3.2" fill="#ff3b47" /> : null)}</For>
+            <For each={['Mar 1', 'Mar 5', 'Mar 9', 'Mar 13', 'Mar 17', 'Mar 21', 'Mar 25', 'Mar 29']}>{(l, i) => <text x={44 + (i() * 545) / 7.2 + (i() === 0 ? -8 : 0)} y="136" fill="#fff" font-size="12.5" text-anchor={i() === 0 ? 'start' : 'middle'}>{l}</text>}</For>
+          </svg>
+        </section>
+
+        <section class="card w-599 flex-none p-16">
+          <div class="flex h-30 items-center justify-between"><h2 class="text-[22px]">Recent Referrals</h2><button class="flex items-center gap-6 border-0 bg-transparent text-[15px] text-primary" onClick={preview}>View All<ArrowRight size={17} /></button></div>
+          <table class="table mt-14 table-fixed [&_td]:!h-43 [&_td]:!text-[14px] [&_th]:!text-[13.5px]">
+            <colgroup><col width="164" /><col width="122" /><col width="92" /><col width="100" /><col width="105" /></colgroup>
+            <thead><tr class="[&_th]:!bg-white/[.035]"><th>Referrer</th><th>Referred User</th><th>Reward</th><th class="text-center">Status</th><th>Date</th></tr></thead>
             <tbody>
-              <For each={data.referrals.slice(0, 6)}>{(r) => (
+              <For each={referrals}>{(r) => (
                 <tr>
-                  <td><span class="flex items-center gap-10"><Show when={customer(r.referrer)}>{(c) => <><Face src={c().avatar} name={c().name} />{c().name}</>}</Show></span></td>
-                  <td>{customer(r.referred)?.name}</td><td>{money(r.pence)}</td><td><Badge text="Credited" /></td><td>{day(r.at)}</td>
+                  <td><span class="flex items-center gap-10"><Photo src={`f-ref-${r.face}`} size={40} />{r.from}</span></td>
+                  <td>{r.to}</td><td>£10.00</td>
+                  <td class="!text-center"><span class="badge !h-24 !bg-[#17a02d] !px-12 !text-[12.5px]">Credited</span></td>
+                  <td class="!text-[13px]">{r.at}</td>
                 </tr>
               )}</For>
             </tbody>
           </table>
-        </Panel>
+        </section>
       </div>
     </>
   );

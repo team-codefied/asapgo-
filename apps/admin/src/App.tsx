@@ -1,16 +1,20 @@
 import { A, HashRouter, Route, useLocation, useNavigate } from '@solidjs/router';
-import { createSignal, For, onCleanup, Show, type ParentProps } from 'solid-js';
+import { createSignal, For, lazy, onCleanup, onMount, Show, Suspense, type ParentProps } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { BarChart3, Bell, CalendarDays, ChevronDown, CreditCard, Gift, House, Layers, MapPin, Settings, Users } from 'lucide-solid';
 import { DEMO_PASSWORD } from '@asapgo/shared/demo';
 import { data, message } from './lib/store';
-import Reports from './screens/Reports';
-import Bookings from './screens/Bookings';
-import { Customers, Drivers } from './screens/People';
-import Services from './screens/Services';
-import Payments from './screens/Payments';
-import Promotions from './screens/Promotions';
-import { Dashboard, Support, Tracking } from './screens/Other';
+// Each screen is fetched when it is first opened, so the first load stays small.
+const Reports = lazy(() => import('./screens/Reports'));
+const Bookings = lazy(() => import('./screens/Bookings'));
+const Customers = lazy(() => import('./screens/People').then((m) => ({ default: m.Customers })));
+const Drivers = lazy(() => import('./screens/People').then((m) => ({ default: m.Drivers })));
+const Services = lazy(() => import('./screens/Services'));
+const Payments = lazy(() => import('./screens/Payments'));
+const Promotions = lazy(() => import('./screens/Promotions'));
+const Dashboard = lazy(() => import('./screens/Other').then((m) => ({ default: m.Dashboard })));
+const Tracking = lazy(() => import('./screens/Other').then((m) => ({ default: m.Tracking })));
+const Support = lazy(() => import('./screens/Other').then((m) => ({ default: m.Support })));
 
 const SESSION = 'asapgo.admin.signedIn';
 const [signedIn, setSignedIn] = createSignal(sessionStorage.getItem(SESSION) === '1');
@@ -33,7 +37,11 @@ const TITLES: Record<string, [string, string]> = {
   '/settings': ['Settings & Support', 'Support requests and dashboard settings'],
 };
 
+// Once the page has settled, fetch the other screens in the background so opening one is instant.
+const warm = () => { for (const load of [() => import('./screens/Bookings'), () => import('./screens/People'), () => import('./screens/Services'), () => import('./screens/Payments'), () => import('./screens/Promotions'), () => import('./screens/Reports'), () => import('./screens/Other')]) load().catch(() => {}); };
+
 function Shell(p: ParentProps) {
+  onMount(() => { setTimeout(warm, 400); });
   const loc = useLocation();
   const nav = useNavigate();
   const [menu, setMenu] = createSignal(false);
@@ -46,21 +54,24 @@ function Shell(p: ParentProps) {
         <div class="flex h-80 items-center justify-center border-b border-white/8"><img src="/img/logo.png" alt="ASAP GO" class="w-118" /></div>
         <nav class="relative z-10 mt-18 flex flex-col gap-6 px-8">
           <For each={NAV}>{([href, label, icon]) => (
-            <A href={href} end class={`flex min-h-50 items-center gap-12 rounded-[10px] px-12 text-[13px] text-white no-underline ${current(href) ? 'bg-[linear-gradient(90deg,#f60613,#9c000a)] font-semibold' : ''}`}>
-              <Dynamic component={icon} size={21} class="flex-none" /><span>{label}</span>
+            <A href={href} end class={`flex min-h-50 items-center gap-22 rounded-[10px] py-10 pl-19 pr-6 text-[15.5px] leading-[21px] text-white no-underline ${current(href) ? 'bg-[linear-gradient(90deg,#f60613,#9c000a)] font-medium' : ''}`}>
+              <Dynamic component={icon} size={27} stroke-width={1.6} class="flex-none" /><span class="w-134">{label}</span>
             </A>
           )}</For>
         </nav>
         <img src="/img/sidebar-car.png" alt="" class="pointer-events-none absolute bottom-80 left-0 w-216 [mask-image:linear-gradient(0deg,transparent,#000_8%,#000_80%,transparent)]" />
         <div class="relative z-10 mt-auto border-t border-white/8 px-8 py-14">
-          <A href="/settings" class={`flex min-h-46 items-center gap-18 rounded-[10px] px-18 text-[14px] text-white no-underline ${current('/settings') ? 'bg-[linear-gradient(90deg,#f60613,#9c000a)]' : ''}`}><Settings size={24} />Settings & Support</A>
+          <A href="/settings" class={`flex min-h-46 items-center gap-22 rounded-[10px] pl-19 text-[15.5px] text-white no-underline ${current('/settings') ? 'bg-[linear-gradient(90deg,#f60613,#9c000a)]' : ''}`}><Settings size={27} stroke-width={1.6} />Settings & Support</A>
         </div>
       </aside>
       <div class="min-w-0 flex-1">
         <header class="flex h-80 items-center gap-20 border-b border-white/8 bg-[#101216] px-26">
           <div class="flex-1">
-            <h1 class="m-0 text-[24px] font-bold leading-[30px]">{title()[0]}</h1>
-            <p class="m-0 text-[13.5px] text-white/80">{title()[1]}</p>
+            <h1 class="m-0 text-[27px] font-bold leading-[31px]">{title()[0]}</h1>
+            <p class="m-0 text-[16px] leading-[20px]">{title()[1]}</p>
+          </div>
+          <div class="flex gap-6" classList={{ hidden: loc.pathname !== '/drivers' && loc.pathname !== '/customers' }}>
+            <For each={['drivers', 'customers'] as const}>{(x) => <A href={`/${x}`} class={`rounded-full border border-solid px-14 py-5 text-[13px] capitalize text-white no-underline ${loc.pathname === `/${x}` ? 'border-primary bg-primary/25' : 'border-white/15'}`}>{x}</A>}</For>
           </div>
           <button class="icon relative !size-46 !rounded-full" aria-label={`${open()} open support requests`} onClick={() => nav('/settings')}>
             <Bell size={20} /><Show when={open()}><i class="absolute right-9 top-8 size-8 rounded-full bg-primary" /></Show>
@@ -68,13 +79,13 @@ function Shell(p: ParentProps) {
           <div class="relative">
             <button class="flex items-center gap-14 border-0 bg-transparent p-0 text-left" onClick={() => setMenu(!menu())}>
               <span class="grid size-46 place-items-center rounded-full bg-[#b4474f] text-[18px] font-bold">A</span>
-              <span class="w-110"><b class="block text-[15px]">Akram</b><span class="text-white/70">Super Admin</span></span>
+              <span class="w-110"><b class="block text-[19px] font-medium leading-[22px]">Akram</b><span class="text-[16px]">Super Admin</span></span>
               <ChevronDown size={18} />
             </button>
             <Show when={menu()}><div class="card absolute right-0 top-54 z-50 w-170 p-8"><button class="ghost w-full" onClick={signOut}>Sign out</button></div></Show>
           </div>
         </header>
-        <main class="p-20" onClick={() => setMenu(false)}>{p.children}</main>
+        <main class="pb-24 pl-19 pr-12 pt-18" onClick={() => setMenu(false)}><Suspense>{p.children}</Suspense></main>
       </div>
     </div>
   );

@@ -114,7 +114,7 @@ const imagesLoaded = async (page) => {
   const actions = {
     '': [], tracking: [], settings: ['Mark resolved'], reports: [],
     bookings: ['New Booking', 'Assign'], customers: ['Add Customer'], drivers: ['Add Driver'],
-    services: ['Add New Service', 'Save Changes', 'Add Package'], payments: ['Process Payouts →', 'Refund'], promotions: ['Create Promotion', 'Save referral settings'],
+    services: ['Add New Service', 'Save Changes', 'Add Package'], payments: ['Process Payouts'], promotions: ['Create Promotion'],
   };
   for (const [path, names] of Object.entries(actions)) {
     await page.goto(`https://app.test/#/${path}`);

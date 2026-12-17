@@ -1,8 +1,7 @@
 import { For, Show, createEffect, createMemo, createSignal, onCleanup, onMount, type JSX, type ParentProps } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Search } from 'lucide-solid';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Search } from 'lucide-solid';
+import type * as Leaflet from 'leaflet';
 
 export const TINT = { green: ['#0c2d12', '#27d443'], blue: ['#08263f', '#1d9bf0'], yellow: ['#32260a', '#f9bd0b'], red: ['#3a0c10', '#ff3b47'], purple: ['#24123f', '#a86bf5'], grey: ['#1f2227', '#c3c7cf'] } as const;
 export type Tint = keyof typeof TINT;
@@ -46,11 +45,14 @@ export const SearchBox = (p: { value: string; onInput: (v: string) => void; plac
 type Option = string | [string, string];
 const options = (list: Option[], value?: string) => <For each={list}>{(o) => { const [v, l] = typeof o === 'string' ? [o, o] : o; return <option value={v} selected={v === value}>{l}</option>; }}</For>;
 export const Select = (p: { value: string; onPick: (v: string) => void; options: Option[]; class?: string; label: string }) => (
-  <select aria-label={p.label} class={`input ${p.class ?? ''}`} onChange={(e) => p.onPick(e.currentTarget.value)}>{options(p.options, p.value)}</select>
+  <span class={`relative inline-block ${p.class ?? ''}`}>
+    <select aria-label={p.label} class="input w-full cursor-pointer appearance-none pr-34" onChange={(e) => p.onPick(e.currentTarget.value)}>{options(p.options, p.value)}</select>
+    <ChevronDown size={16} class="pointer-events-none absolute right-12 top-1/2 -translate-y-1/2" />
+  </span>
 );
 export const Toggle = (p: { on: boolean; onChange: (v: boolean) => void; label: string }) => (
-  <button type="button" role="switch" aria-checked={p.on} aria-label={p.label} class={`relative h-22 w-40 flex-none rounded-full border-0 p-0 ${p.on ? 'bg-[#11a82c]' : 'bg-[#3a3d43]'}`} onClick={(e) => { e.stopPropagation(); p.onChange(!p.on); }}>
-    <span class="absolute top-3 size-16 rounded-full bg-white" style={{ left: p.on ? '21px' : '3px' }} />
+  <button type="button" role="switch" aria-checked={p.on} aria-label={p.label} class={`relative h-26 w-46 flex-none rounded-full border-0 p-0 ${p.on ? 'bg-[#11a82c]' : 'bg-[#3a3d43]'}`} onClick={(e) => { e.stopPropagation(); p.onChange(!p.on); }}>
+    <span class="absolute top-3 size-20 rounded-full bg-white" style={{ left: p.on ? '23px' : '3px' }} />
   </button>
 );
 
@@ -126,20 +128,25 @@ export function Donut(p: { parts: { label: string; value: number; color: string 
 
 export function LiveMap(p: { class?: string; points: { lat: number; lng: number; label: string }[]; route?: boolean }) {
   let el!: HTMLDivElement;
-  let map: L.Map | undefined;
-  let layer: L.LayerGroup | undefined;
+  // The map library is only fetched when a map is on screen.
+  let L: typeof Leaflet | undefined;
+  let map: Leaflet.Map | undefined;
+  let layer: Leaflet.LayerGroup | undefined;
   let resize: number | undefined;
   const draw = () => {
-    if (!map || !layer) return;
+    if (!L || !map || !layer) return;
     layer.clearLayers();
     const all = p.points.map((x) => [x.lat, x.lng] as [number, number]);
-    p.points.forEach((x) => L.circleMarker([x.lat, x.lng], { radius: 7, color: '#fff', weight: 2, fillColor: '#f60613', fillOpacity: 1 }).bindTooltip(x.label).addTo(layer!));
-    if (p.route && all.length > 1) L.polyline(all, { color: '#f60613', weight: 4 }).addTo(layer);
-    if (all.length > 1) map.fitBounds(L.latLngBounds(all), { padding: [30, 30], maxZoom: 14 });
-    else if (all[0]) map.setView(all[0], 13);
+    p.points.forEach((x) => L!.circleMarker([x.lat, x.lng], { radius: 7, color: '#fff', weight: 2, fillColor: '#f60613', fillOpacity: 1 }).bindTooltip(x.label).addTo(layer!));
+    if (p.route && all.length > 1) L!.polyline(all, { color: '#f60613', weight: 4 }).addTo(layer);
+    if (all.length > 1) map.fitBounds(L.latLngBounds(all), { padding: [30, 30], maxZoom: 14, animate: false });
+    else if (all[0]) map.setView(all[0], 13, { animate: false });
   };
-  onMount(() => {
-    map = L.map(el).setView([51.5074, -0.1278], 11);
+  onMount(async () => {
+    L = (await import('leaflet')).default;
+    await import('leaflet/dist/leaflet.css');
+    if (!el.isConnected) return;
+    map = L.map(el, { zoomAnimation: false, fadeAnimation: false, markerZoomAnimation: false }).setView([51.5074, -0.1278], 11, { animate: false });
     map.attributionControl.setPrefix(false);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
     layer = L.layerGroup().addTo(map);
@@ -148,4 +155,53 @@ export function LiveMap(p: { class?: string; points: { lat: number; lng: number;
   createEffect(() => { p.points.forEach((x) => x.lat + x.lng); draw(); });
   onCleanup(() => { clearTimeout(resize); map?.stop(); map?.remove(); map = undefined; });
   return <div ref={el} class={`map-dark overflow-hidden rounded-[10px] ${p.class ?? ''}`} style={{ isolation: 'isolate' }} />;
+}
+
+/* ---------- pieces shared by the screens drawn from the designs ---------- */
+export const Check = (p: { on?: boolean; class?: string }) => (
+  <span class={`grid size-18 flex-none place-items-center rounded-[4px] border-2 border-solid ${p.on ? 'border-primary bg-primary' : 'border-white/75'} ${p.class ?? ''}`}>{p.on ? <Check2 /> : null}</span>
+);
+const Check2 = () => <svg viewBox="0 0 12 12" class="size-12"><path d="M2 6.3 4.7 9 10 3.2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>;
+
+/** A photo cut from the design, shown at its design size. */
+export const Photo = (p: { src: string; size: number; class?: string; dot?: boolean }) => (
+  <span class="relative inline-block flex-none" style={{ width: `${p.size}px`, height: `${p.size}px` }}>
+    <img src={`/img/${p.src}.webp`} alt="" width={p.size} height={p.size} class={`size-full rounded-full object-cover ${p.class ?? ''}`} />
+    {p.dot ? <i class="absolute bottom-0 right-0 size-12 rounded-full border-2 border-solid border-[#101216] bg-[#1fd13d]" /> : null}
+  </span>
+);
+
+/** The summary cards along the top of a screen. */
+export function Kpi(p: { icon: any; tint: Tint; value: string | number; label: string; sub?: JSX.Element; width?: number; class?: string }) {
+  return (
+    <div class={`card flex h-90 flex-none items-center gap-14 px-14 ${p.class ?? ''}`} style={p.width ? { width: `${p.width}px` } : undefined}>
+      <span class="grid size-56 flex-none place-items-center rounded-[12px]" style={{ background: TINT[p.tint][0], color: TINT[p.tint][1] }}><Dynamic component={p.icon} size={32} stroke-width={1.7} /></span>
+      <span class="min-w-0">
+        <b class="block text-[25px] font-bold leading-[30px]">{p.value}</b>
+        <span class="block whitespace-nowrap text-[14px] leading-[19px]">{p.label}</span>
+        {p.sub}
+      </span>
+    </div>
+  );
+}
+export const Trend = (p: { value: string; up: boolean; note?: string }) => (
+  <span class={`flex items-center gap-4 whitespace-nowrap text-[13.5px] font-semibold ${p.up ? 'text-[#1fd13d]' : 'text-[#ff3b47]'}`}>{p.up ? <ArrowUp size={14} /> : <ArrowDown size={14} />}{p.value}{p.note ? <span class="ml-3 text-[11.5px] font-normal text-white">{p.note}</span> : null}</span>
+);
+
+/** A smooth SVG path through the points. */
+export const curve = (pts: readonly (readonly [number, number])[]) => pts.map(([x, y], i) => (i ? `C${(pts[i - 1]![0] + x) / 2},${pts[i - 1]![1]} ${(pts[i - 1]![0] + x) / 2},${y} ${x},${y}` : `M${x},${y}`)).join(' ');
+/** A ring split into coloured parts, drawn clockwise from the top. */
+export function Ring(p: { parts: [number, string][]; size: number; stroke: number; gap?: number; children?: JSX.Element }) {
+  const r = 50 - p.stroke / 2;
+  const C = 2 * Math.PI * r;
+  const total = p.parts.reduce((s, x) => s + x[0], 0);
+  return (
+    <svg viewBox="0 0 100 100" style={{ width: `${p.size}px`, height: `${p.size}px` }} class="flex-none" role="img" aria-label="Chart">
+      <For each={p.parts}>{([v, color], i) => {
+        const before = p.parts.slice(0, i()).reduce((s, x) => s + x[0], 0);
+        return <circle cx="50" cy="50" r={r} fill="none" stroke={color} stroke-width={p.stroke} stroke-dasharray={`${Math.max(0, (v / total) * C - (p.gap ?? 0))} ${C}`} stroke-dashoffset={-(before / total) * C} transform="rotate(-90 50 50)" />;
+      }}</For>
+      {p.children}
+    </svg>
+  );
 }
