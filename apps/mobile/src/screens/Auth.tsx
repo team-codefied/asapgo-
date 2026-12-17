@@ -53,9 +53,11 @@ export default function Auth() {
   ] as const).filter((f) => register() || !f[4]);
 
   return (
-    <div class="screen">
+    <div class="screen flex flex-col">
       <Streaks />
-      <div class="flex justify-center mt-60"><Logo class="w-320" /></div>
+      {/* The whole sign-in block sits in the middle of the screen, whatever its height. */}
+      <div class="my-auto w-full pb-40">
+      <div class="flex justify-center"><Logo class="w-320" /></div>
       <h1 class="text-center text-[46px] font-bold mt-40 mb-0">{register() ? 'Create your account' : 'Welcome back'}</h1>
       <p class="text-center text-muted text-[25px] mt-6">{register() ? 'Book a premium car wash at your doorstep' : 'Sign in to manage your bookings'}</p>
       <form class="mt-30 px-12" onSubmit={submit} novalidate>
@@ -80,6 +82,7 @@ export default function Auth() {
           <button class="btn-dark h-66 rounded-full px-40" disabled={busy()} onClick={() => useDemo('david@asapgo.test')}>Demo driver</button>
         </div>
       </Show>
+      </div>
     </div>
   );
 }

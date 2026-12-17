@@ -56,7 +56,7 @@ export default function Vehicles() {
         <BackButton class="absolute left-10 top-156" />
         <h1 class="absolute inset-x-0 top-144 m-0 text-center text-[47px] font-bold">Select Vehicle</h1>
         <p class="absolute inset-x-0 top-204 m-0 text-center text-[25px]">{booking() ? 'Choose a vehicle for your service' : 'Manage your saved vehicles'}</p>
-        <img src="/img/hero-vehicle.png" alt="" class="absolute left-90 top-258 w-562 [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]" />
+        <img src="/img/hero-vehicle.png" alt="" class="absolute left-80 top-236 w-582 [mask-image:linear-gradient(90deg,transparent,#000_10%,#000_90%,transparent),linear-gradient(180deg,transparent,#000_12%)] [mask-composite:intersect]" />
       </div>
       <Loaded res={vehicles} retry={refetch} empty="No vehicles yet. Add one to book a service.">{(items) => (
         <div class="-mx-5 flex flex-col gap-23">

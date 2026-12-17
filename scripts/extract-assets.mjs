@@ -92,7 +92,7 @@ await crop('updates', 'streak-left', [42, 185, 150, 345]);
 await crop('updates', 'streak-right', [680, 100, 810, 330]);
 await crop('home', 'hero-home', [374, 250, 817, 712], [[[374, 316, 446, 354], 'h']]);
 await crop('home', 'offer-home', [440, 1071, 793, 1319]);
-await crop('vehicle', 'hero-vehicle', [150, 388, 712, 603]);
+await crop('vehicle', 'hero-vehicle', [140, 366, 722, 606]);
 await crop('vehicle', 'car-white', [62, 622, 302, 778]);
 await crop('vehicle', 'car-black', [62, 810, 302, 970]);
 await crop('vehicle', 'car-silver', [62, 996, 302, 1154]);
